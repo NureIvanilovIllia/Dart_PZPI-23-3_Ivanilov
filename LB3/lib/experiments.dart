@@ -76,3 +76,21 @@ Future<void> uncaughtError() async {
     await Future<void>.delayed(operationDelay * 2);
   }, (error, _) => print('Обробник зони: $error'));
 }
+
+/// Споживає потік сховища через `await for`.
+Future<void> consumeAll(AsyncRepository<Service> repo) async {
+  await for (final item in repo.watchAll()) {
+    print('Отримано: ${item.id}');
+  }
+}
+
+/// Доводить лінивість генератора `async*`.
+///
+/// Поки на потік ніхто не підписався, його тіло не виконується.
+Future<void> lazyGenerator(AsyncRepository<Service> repo) async {
+  final stream = repo.watchAll();
+  print('Потік створено, підписки ще немає');
+  await Future<void>.delayed(operationDelay);
+  print('Підписуюсь через first');
+  print('Перший елемент: ${(await stream.first).id}');
+}

@@ -31,4 +31,10 @@ Future<void> main() async {
 
   print('\nTry/catch без await:');
   await uncaughtError();
+
+  print('\nПотік сховища через await for:');
+  await consumeAll(repo);
+
+  print('\nЛінивість генератора:');
+  await lazyGenerator(repo);
 }

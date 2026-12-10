@@ -9,6 +9,9 @@ const saveDelay = Duration(milliseconds: 200);
 /// Затримка видалення сутності.
 const deleteDelay = Duration(milliseconds: 200);
 
+/// Інтервал між сутностями, які видає [AsyncRepository.watchAll].
+const watchDelay = Duration(milliseconds: 100);
+
 /// Асинхронне сховище сутностей предметної області.
 ///
 /// Кожна операція повертає [Future], тому виклик без `await` підсвічується
@@ -32,5 +35,17 @@ class AsyncRepository<T extends Identifiable> {
   Future<bool> delete(String id) async {
     await Future<void>.delayed(deleteDelay);
     return _items.remove(id) != null;
+  }
+
+  /// Видає сутності по одній з інтервалом [watchDelay].
+  ///
+  /// Генератор лінивий: його тіло, зокрема `print` нижче, не виконується,
+  /// доки на потік ніхто не підписався.
+  Stream<T> watchAll() async* {
+    print('watchAll: тіло генератора почало виконуватись');
+    for (final item in [..._items.values]) {
+      await Future<void>.delayed(watchDelay);
+      yield item;
+    }
   }
 }
