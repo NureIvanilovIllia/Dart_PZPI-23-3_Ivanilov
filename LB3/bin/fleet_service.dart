@@ -1,8 +1,9 @@
 import 'package:fleet_service/async_repository.dart';
 import 'package:fleet_service/data.dart';
+import 'package:fleet_service/experiments.dart';
 import 'package:fleet_service/service.dart';
 
-/// Розбирає журнал, наповнює асинхронне сховище й показує його операції.
+/// Розбирає журнал і по черзі показує асинхронні можливості Dart.
 Future<void> main() async {
   final services = [for (final line in rawRecords) ?Service.tryParse(line)]
       .where((s) => s.isValid)
@@ -16,4 +17,18 @@ Future<void> main() async {
   print('Завантажено: ${await repo.load(id)}');
   print('Видалено: ${await repo.delete(id)}');
   print('Після видалення: ${await repo.load(id)}');
+
+  print('\nЗабутий await:');
+  await forgottenAwait(repo, services.first);
+
+  final timing = await compareTiming();
+  print('\nТри операції по 500 мс:');
+  print('Послідовно: ${timing.sequentialMs} мс');
+  print('Одночасно: ${timing.concurrentMs} мс');
+
+  print('\nПомилка в одній з трьох операцій:');
+  await waitErrors();
+
+  print('\nTry/catch без await:');
+  await uncaughtError();
 }
