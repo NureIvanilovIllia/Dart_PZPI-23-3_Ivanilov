@@ -37,4 +37,16 @@ Future<void> main() async {
 
   print('\nЛінивість генератора:');
   await lazyGenerator(repo);
+
+  print('\nПодії до підписки:');
+  await bufferedEvents(services);
+
+  print('\nПомилка посеред потоку:');
+  await errorInStream(services);
+
+  print('\nДві підписки:');
+  await subscribeTwice();
+
+  print('\nКонвеєр над подіями:');
+  await pipeline(services);
 }
